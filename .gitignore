@@ -1,0 +1,16 @@
+.Xil/
+*.jou
+*.log
+build/
+reports/
+*.cache/
+*.runs/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.sim/
+sim_build/
+results.xml
+__pycache__/
+*.vcd
+*.fst

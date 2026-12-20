@@ -1,0 +1,41 @@
+name: Counter checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  counter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+        with:
+          version: '2026-12-18'
+          python-override: true
+
+      - name: Install Verible
+        run: |
+          version=v0.0-4318-g18044dc8
+          archive="verible-$version-linux-static-x86_64.tar.gz"
+          curl -fsSL "https://github.com/chipsalliance/verible/releases/download/$version/$archive" -o "$RUNNER_TEMP/$archive"
+          echo "b8a949679a10ee2f469c2966e251ff9e39c738938897691e92cbdedc89f7e88d  $RUNNER_TEMP/$archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/verible"
+          tar -xzf "$RUNNER_TEMP/$archive" --strip-components=1 -C "$RUNNER_TEMP/verible"
+          echo "$RUNNER_TEMP/verible/bin" >> "$GITHUB_PATH"
+
+      - run: make lint
+      - run: make test
+      - run: make test SIM=icarus
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: counter-results
+          path: tb/counter/sim_build/*/results.xml
+          if-no-files-found: ignore
