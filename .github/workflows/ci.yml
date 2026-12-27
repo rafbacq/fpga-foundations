@@ -1,4 +1,4 @@
-name: Counter checks
+name: FPGA checks
 
 on: [push, pull_request]
 
@@ -6,7 +6,12 @@ permissions:
   contents: read
 
 jobs:
-  counter:
+  rtl:
+    name: RTL and cocotb (${{ matrix.sim }})
+    strategy:
+      fail-fast: false
+      matrix:
+        sim: [verilator, icarus]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -30,12 +35,11 @@ jobs:
           echo "$RUNNER_TEMP/verible/bin" >> "$GITHUB_PATH"
 
       - run: make lint
-      - run: make test
-      - run: make test SIM=icarus
+      - run: make test SIM=${{ matrix.sim }}
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: counter-results
-          path: tb/counter/sim_build/*/results.xml
-          if-no-files-found: ignore
+          name: results-${{ matrix.sim }}
+          path: tb/*/sim_build/${{ matrix.sim }}/results.xml
+          if-no-files-found: error

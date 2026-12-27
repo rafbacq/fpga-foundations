@@ -14,3 +14,7 @@ results.xml
 __pycache__/
 *.vcd
 *.fst
+
+# Vivado generated metadata
+clockInfo.txt
+vivado_featurestore.json
